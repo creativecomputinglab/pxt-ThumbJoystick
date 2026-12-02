@@ -1,6 +1,8 @@
-
-
 enum GroveJoystickPins {
+    //% block=C16
+    C16 = 20,
+    //% block=C17
+    C17 = 21,
     //% block=P0
     P0 = 7,
     //% block=P1
@@ -43,23 +45,35 @@ namespace grovejoystick {
     const joystickEventID = 3101;
     let lastJoystick = GroveJoystickKey.None;
 
+    // Ordnet die Auswahl dem passenden AnalogPin des Boards zu
+    function toAnalogPin(p: GroveJoystickPins): AnalogPin {
+        switch (p) {
+            case GroveJoystickPins.C16: return AnalogPin.C16;
+            case GroveJoystickPins.C17: return AnalogPin.C17;
+            case GroveJoystickPins.P0: return AnalogPin.P0;
+            case GroveJoystickPins.P1: return AnalogPin.P1;
+            case GroveJoystickPins.P2: return AnalogPin.P2;
+            case GroveJoystickPins.P3: return AnalogPin.P3;
+            default: return AnalogPin.C16;
+        }
+    }
+
     export class GroveJoystick
     {
         /**
          * Detect position from Grove - Thumb Joystick
-         * @param xpin Microbit Pin connected to Grove - Thumb Joystick x pin
-         * @param ypin Microbit Pin connected to Grove - Thumb Joystick y pin
+         * @param xpin Pin connected to Grove - Thumb Joystick x pin
+         * @param ypin Pin connected to Grove - Thumb Joystick y pin
          */
         //% blockId=grove_joystick_read block="%joystick|Read key of joystickon at|%xpin|and|%ypin"
         //% parts="grovejoystick"
         //% advanced=true
         read(xpin: GroveJoystickPins, ypin: GroveJoystickPins): number {
             let xdata = 0, ydata = 0, result = 0;
-            let x :number = xpin;
-            let y :number = ypin;
 
-            xdata = pins.analogReadPin(<AnalogPin>x);
-            ydata = pins.analogReadPin(<AnalogPin>y);
+            xdata = pins.analogReadPin(toAnalogPin(xpin));
+            ydata = pins.analogReadPin(toAnalogPin(ypin));
+
             if (xdata > 1000) {
                 result = GroveJoystickKey.Press;
             }
@@ -78,7 +92,7 @@ namespace grovejoystick {
                 else if (ydata < 400) result = GroveJoystickKey.Down;
                 else result = GroveJoystickKey.None;
             }
-            
+
             return result;
         }
     }
@@ -100,12 +114,12 @@ namespace grovejoystick {
             while(true) {
                 const key = joystick.read(xpin, ypin);
                 if (key != lastJoystick) {
-                    lastJoystick = key; 
+                    lastJoystick = key;
                     control.raiseEvent(joystickEventID, lastJoystick);
                 }
                 basic.pause(200);
             }
         })
-        
+
     }
 }
