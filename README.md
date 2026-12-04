@@ -4,6 +4,28 @@ This is Makecode Grove - ThumbJoystick package for micro:bit.
 
 ![8](https://user-images.githubusercontent.com/18615354/47488634-54c98180-d877-11e8-861f-667e8b720334.jpg)
 
+## Calliope mini 3
+
+On the Calliope mini 3 only these pins can be **read** as analog inputs:
+`P0`, `P1`, `P2`, `C16 (A1 RX)` (also C4, C10, C18).
+`C17 (A1 TX)` and `P3` are write-only (PWM) and always fail as joystick inputs.
+
+So **do not plug the joystick directly into the Grove A1 port**: only the X axis
+(yellow wire, incl. "Press") would reach C16, the Y axis (white wire) lands on C17
+and cannot be read. Typical symptom: only "Press" works.
+
+Recommended wiring with a Grove-to-alligator/jumper cable:
+
+| Joystick wire | Calliope mini 3 |
+|---------------|-----------------|
+| yellow (X)    | P1              |
+| white (Y)     | P2              |
+| red (VCC)     | 3V              |
+| black (GND)   | GND / -         |
+
+Then use `x pin P1` and `y pin P2` in the blocks.
+Alternative: Grove A1 for X (C16) plus a branch cable that routes the white wire to P0/P1/P2.
+
 ## Usage
 
 ### How to connect a Grove - ThumbJoystick to Microbit

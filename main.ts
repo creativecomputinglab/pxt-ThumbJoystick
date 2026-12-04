@@ -1,16 +1,15 @@
+// Nur Pins, die der Calliope mini 3 analog LESEN kann.
+// C17 (Grove A1 TX) und P3 sind auf dem Calliope mini 3 nur analog
+// beschreibbar (PWM) und liefern beim Lesen keine Joystick-Werte.
 enum GroveJoystickPins {
-    //% block=C16
+    //% block="C16 (A1 RX)"
     C16 = 20,
-    //% block=C17
-    C17 = 21,
     //% block=P0
     P0 = 7,
     //% block=P1
     P1 = 8,
     //% block=P2
-    P2 = 9,
-    //% block=P3
-    P3 = 10
+    P2 = 9
 }
 
 enum GroveJoystickKey {
@@ -44,16 +43,17 @@ enum GroveJoystickKey {
 namespace grovejoystick {
     const joystickEventID = 3101;
     let lastJoystick = GroveJoystickKey.None;
+    let pollingStarted = false;
+    let pollXPin = GroveJoystickPins.P1;
+    let pollYPin = GroveJoystickPins.P2;
 
     // Ordnet die Auswahl dem passenden AnalogPin des Boards zu
     function toAnalogPin(p: GroveJoystickPins): AnalogPin {
         switch (p) {
             case GroveJoystickPins.C16: return AnalogPin.C16;
-            case GroveJoystickPins.C17: return AnalogPin.C17;
             case GroveJoystickPins.P0: return AnalogPin.P0;
             case GroveJoystickPins.P1: return AnalogPin.P1;
             case GroveJoystickPins.P2: return AnalogPin.P2;
-            case GroveJoystickPins.P3: return AnalogPin.P3;
             default: return AnalogPin.C16;
         }
     }
@@ -110,16 +110,20 @@ namespace grovejoystick {
     //% parts="grovejoystick"
     export function onJoystick(key: GroveJoystickKey, xpin: GroveJoystickPins, ypin: GroveJoystickPins, handler: () => void): void {
         control.onEvent(joystickEventID, key, handler);
+        pollXPin = xpin;
+        pollYPin = ypin;
+        // Nur EINE Abfrageschleife, egal wie viele "on Key"-Blöcke es gibt
+        if (pollingStarted) return;
+        pollingStarted = true;
         control.inBackground(() => {
-            while(true) {
-                const key = joystick.read(xpin, ypin);
-                if (key != lastJoystick) {
-                    lastJoystick = key;
-                    control.raiseEvent(joystickEventID, lastJoystick);
+            while (true) {
+                const current = joystick.read(pollXPin, pollYPin);
+                if (current != lastJoystick) {
+                    lastJoystick = current;
+                    control.raiseEvent(joystickEventID, current);
                 }
-                basic.pause(200);
+                basic.pause(50);
             }
         })
-
     }
 }
