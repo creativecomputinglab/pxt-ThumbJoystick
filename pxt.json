@@ -1,6 +1,6 @@
 {
     "name": "ThumbJoystick",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "description": "Grove Thumb Joystick für den Calliope mini",
     "license": "MIT",
     "dependencies": {
