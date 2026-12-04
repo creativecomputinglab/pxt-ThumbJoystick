@@ -1,6 +1,14 @@
-let joystick = new grovejoystick.GroveJoystick();
+grovejoystick.setPins(GroveJoystickPins.P1, GroveJoystickPins.P2);
+
+grovejoystick.onKey(GroveJoystickKey.Press, () => {
+    basic.showIcon(IconNames.Yes);
+});
+
 basic.forever(() => {
-    let key = joystick.read(GroveJoystickPins.P1, GroveJoystickPins.P2);
-    basic.showNumber(key);
-    basic.pause(250);
-})
+    if (grovejoystick.isKey(GroveJoystickKey.Up)) {
+        basic.showArrow(ArrowNames.North);
+    } else if (grovejoystick.isKey(GroveJoystickKey.Down)) {
+        basic.showArrow(ArrowNames.South);
+    }
+    basic.pause(100);
+});

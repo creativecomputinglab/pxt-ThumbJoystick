@@ -23,7 +23,8 @@ Recommended wiring with a Grove-to-alligator/jumper cable:
 | red (VCC)     | 3V              |
 | black (GND)   | GND / -         |
 
-Then use `x pin P1` and `y pin P2` in the blocks.
+Then put `set joystick pins x P1 y P2` into "on start" (P1/P2 are also the defaults).
+Use `on joystick ...` for events and `joystick is ...` inside `if` blocks.
 Alternative: Grove A1 for X (C16) plus a branch cable that routes the white wire to P0/P1/P2.
 
 ## Usage
