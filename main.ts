@@ -1,5 +1,5 @@
 // Nur Pins, die der Calliope mini 3 analog LESEN kann.
-// C17 (Grove A1 TX) und P3 sind auf dem Calliope mini 3 nur analog
+// C17 (Grove A1 TX) und P3 sind auf dem Calliope mini V3 nur analog
 // beschreibbar (PWM) und liefern beim Lesen keine Joystick-Werte.
 enum GroveJoystickPins {
     //% block="C16 (A1 RX)"
