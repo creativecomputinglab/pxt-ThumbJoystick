@@ -1,10 +1,10 @@
-grovejoystick.setPins(GroveJoystickPins.P1, GroveJoystickPins.P2);
+grovejoystick.init(GroveJoystickPins.P1, GroveJoystickPins.P2);
 
-grovejoystick.onKey(GroveJoystickKey.Press, () => {
+grovejoystick.onKey(GroveJoystickKey.Press, function () {
     basic.showIcon(IconNames.Yes);
 });
 
-basic.forever(() => {
+basic.forever(function () {
     if (grovejoystick.isKey(GroveJoystickKey.Up)) {
         basic.showArrow(ArrowNames.North);
     } else if (grovejoystick.isKey(GroveJoystickKey.Down)) {

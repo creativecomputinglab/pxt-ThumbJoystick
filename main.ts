@@ -13,39 +13,38 @@ enum GroveJoystickPins {
 }
 
 enum GroveJoystickKey {
-    //% block=None
+    //% block="in der Mitte"
     None = 0,
-    //% block=Up
+    //% block="oben"
     Up = 1,
-    //% block=Down
+    //% block="unten"
     Down = 2,
-    //% block=Left
+    //% block="links"
     Left = 3,
-    //% block=Right
+    //% block="rechts"
     Right = 4,
-    //% block=UpperLeft
+    //% block="oben links"
     UL = 5,
-    //% block=LowerLeft
+    //% block="unten links"
     LL = 6,
-    //% block=UpperRight
+    //% block="oben rechts"
     UR = 7,
-    //% block=LowerRight
+    //% block="unten rechts"
     LR = 8,
-    //% block=Press
+    //% block="gedrückt"
     Press = 9
 }
 
-
 /**
- * Functions to operate Grove module.
+ * Grove - Thumb Joystick (analog, X und Y)
  */
-//% weight=10 color=#9F79EE icon="\uf108" block="Grove - Thumb JoyStick"
+//% weight=100 color=#9F79EE icon="" block="Joystick"
 namespace grovejoystick {
     const joystickEventID = 3101;
     let lastJoystick = GroveJoystickKey.None;
     let pollingStarted = false;
-    let pollXPin = GroveJoystickPins.P1;
-    let pollYPin = GroveJoystickPins.P2;
+    let xPin = GroveJoystickPins.P1;
+    let yPin = GroveJoystickPins.P2;
 
     // Ordnet die Auswahl dem passenden AnalogPin des Boards zu
     function toAnalogPin(p: GroveJoystickPins): AnalogPin {
@@ -54,58 +53,38 @@ namespace grovejoystick {
             case GroveJoystickPins.P0: return AnalogPin.P0;
             case GroveJoystickPins.P1: return AnalogPin.P1;
             case GroveJoystickPins.P2: return AnalogPin.P2;
-            default: return AnalogPin.C16;
+            default: return AnalogPin.P1;
         }
     }
 
-    export class GroveJoystick
-    {
-        /**
-         * Detect position from Grove - Thumb Joystick
-         * @param xpin Pin connected to Grove - Thumb Joystick x pin
-         * @param ypin Pin connected to Grove - Thumb Joystick y pin
-         */
-        //% blockId=grove_joystick_read block="%joystick|Read key of joystickon at|%xpin|and|%ypin"
-        //% parts="grovejoystick"
-        //% advanced=true
-        read(xpin: GroveJoystickPins, ypin: GroveJoystickPins): number {
-            let xdata = 0, ydata = 0, result = 0;
+    // Liest den Joystick einmal aus und liefert die aktuelle Richtung
+    function readKey(): GroveJoystickKey {
+        const xdata = pins.analogReadPin(toAnalogPin(xPin));
+        const ydata = pins.analogReadPin(toAnalogPin(yPin));
 
-            xdata = pins.analogReadPin(toAnalogPin(xpin));
-            ydata = pins.analogReadPin(toAnalogPin(ypin));
-
-            if (xdata > 1000) {
-                result = GroveJoystickKey.Press;
-            }
-            else if (xdata > 600) {
-                if (ydata > 600) result = GroveJoystickKey.UR;
-                else if (ydata < 400) result = GroveJoystickKey.LR;
-                else result = GroveJoystickKey.Right;
-            }
-            else if (xdata < 400) {
-                if (ydata > 600) result = GroveJoystickKey.UL;
-                else if (ydata < 400) result = GroveJoystickKey.LL;
-                else result = GroveJoystickKey.Left;
-            }
-            else {
-                if (ydata > 600) result = GroveJoystickKey.Up;
-                else if (ydata < 400) result = GroveJoystickKey.Down;
-                else result = GroveJoystickKey.None;
-            }
-
-            return result;
+        if (xdata > 1000) return GroveJoystickKey.Press;
+        if (xdata > 600) {
+            if (ydata > 600) return GroveJoystickKey.UR;
+            if (ydata < 400) return GroveJoystickKey.LR;
+            return GroveJoystickKey.Right;
         }
+        if (xdata < 400) {
+            if (ydata > 600) return GroveJoystickKey.UL;
+            if (ydata < 400) return GroveJoystickKey.LL;
+            return GroveJoystickKey.Left;
+        }
+        if (ydata > 600) return GroveJoystickKey.Up;
+        if (ydata < 400) return GroveJoystickKey.Down;
+        return GroveJoystickKey.None;
     }
 
-    let joystick = new GroveJoystick();
-
+    // Eine einzige Abfrageschleife für alle "wenn Joystick"-Blöcke
     function startPolling(): void {
-        // Nur EINE Abfrageschleife, egal wie viele "on Key"-Blöcke es gibt
         if (pollingStarted) return;
         pollingStarted = true;
-        control.inBackground(() => {
+        control.inBackground(function () {
             while (true) {
-                const current = joystick.read(pollXPin, pollYPin);
+                const current = readKey();
                 if (current != lastJoystick) {
                     lastJoystick = current;
                     control.raiseEvent(joystickEventID, current);
@@ -116,27 +95,25 @@ namespace grovejoystick {
     }
 
     /**
-     * Set once (e.g. in "on start") which pins the joystick is connected to.
-     * @param xpin pin of the X axis (yellow wire), eg: GroveJoystickPins.P1
-     * @param ypin pin of the Y axis (white wire), eg: GroveJoystickPins.P2
+     * Legt fest, an welchen Pins der Joystick angeschlossen ist, und startet die Abfrage.
+     * @param x Pin der X-Achse (gelbes Kabel)
+     * @param y Pin der Y-Achse (weißes Kabel)
      */
-    //% blockId=grove_joystick_set_pins block="set joystick pins|x %xpin|y %ypin"
-    //% xpin.defl=GroveJoystickPins.P1 ypin.defl=GroveJoystickPins.P2
-    //% parts="grovejoystick"
+    //% blockId=grove_joystick_init
+    //% block="Joystick starten X %x Y %y"
+    //% x.defl=GroveJoystickPins.P1 y.defl=GroveJoystickPins.P2
     //% weight=100
-    export function setPins(xpin: GroveJoystickPins, ypin: GroveJoystickPins): void {
-        pollXPin = xpin;
-        pollYPin = ypin;
+    export function init(x: GroveJoystickPins, y: GroveJoystickPins): void {
+        xPin = x;
+        yPin = y;
+        startPolling();
     }
 
     /**
-     * Do something when the joystick is moved to the given direction or pressed.
-     * Uses the pins from "set joystick pins" (default: x P1, y P2).
-     * @param key direction to detect
-     * @param handler code to run
+     * Wird ausgeführt, wenn der Joystick in die gewählte Richtung bewegt oder gedrückt wird.
      */
-    //% blockId=grove_joystick_on_key block="on joystick %key"
-    //% parts="grovejoystick"
+    //% blockId=grove_joystick_on_key
+    //% block="wenn Joystick %key"
     //% weight=90
     export function onKey(key: GroveJoystickKey, handler: () => void): void {
         control.onEvent(joystickEventID, key, handler);
@@ -144,25 +121,12 @@ namespace grovejoystick {
     }
 
     /**
-     * True if the joystick is currently in the given direction (or pressed).
-     * Uses the pins from "set joystick pins" (default: x P1, y P2).
-     * @param key direction to check
+     * Wahr, wenn der Joystick gerade in die gewählte Richtung zeigt oder gedrückt ist.
      */
-    //% blockId=grove_joystick_is_key block="joystick is %key"
-    //% parts="grovejoystick"
+    //% blockId=grove_joystick_is_key
+    //% block="Joystick %key"
     //% weight=80
     export function isKey(key: GroveJoystickKey): boolean {
-        return joystick.read(pollXPin, pollYPin) == key;
-    }
-
-    /**
-     * Old block with pins in every event block. Kept so existing projects still work.
-     */
-    //% blockId=grove_joystick_create_event block="on Key|%key| at x pin|%xpin| and y pin|%ypin|"
-    //% parts="grovejoystick"
-    //% deprecated=true blockHidden=true
-    export function onJoystick(key: GroveJoystickKey, xpin: GroveJoystickPins, ypin: GroveJoystickPins, handler: () => void): void {
-        setPins(xpin, ypin);
-        onKey(key, handler);
+        return readKey() == key;
     }
 }
